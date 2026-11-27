@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuron Nex — Sign In & Google Account Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="nuron-navbar"></div>
+
+    <div class="flex-1 flex flex-col justify-center items-center relative p-4 sm:p-6">
+        <canvas id="neural-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div class="fixed top-[-15%] left-[-10%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] rounded-full ambient-orb-1 blur-3xl pointer-events-none z-0 animate-pulse-slow"></div>
+        <div class="fixed bottom-[-15%] right-[-10%] w-[55vw] h-[55vw] max-w-[650px] max-h-[650px] rounded-full ambient-orb-2 blur-3xl pointer-events-none z-0 animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+        <main class="relative z-10 w-full max-w-lg my-auto">
+            <!-- Purpose Description Banner -->
+            <div class="mb-5 p-3.5 rounded-2xl bg-slate-900/80 border border-cyan-500/25 backdrop-blur-md">
+                <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                    <strong class="text-cyan-300">Built for Group Projects & Open to Everyone:</strong> Create your project team, add members, invite them through Gmail, and collaborate on real project files and suggestions.
+                </p>
+            </div>
+
+            <section class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent"></div>
+
+                <!-- Mode Switcher Tabs -->
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-950/70 border border-slate-800/80 mb-6" role="tablist">
+                    <button type="button" id="tab-login" role="tab" aria-selected="true"
+                        class="py-2 text-sm font-medium rounded-lg transition-all duration-200 bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-300 border border-cyan-500/30 shadow-sm">
+                        Sign In
+                    </button>
+                    <button type="button" id="tab-signup" role="tab" aria-selected="false"
+                        class="py-2 text-sm font-medium rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200 border border-transparent">
+                        Create Account
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <h2 id="form-title" class="text-xl font-semibold text-white">Welcome back</h2>
+                    <p id="form-subtitle" class="text-sm text-slate-400 mt-1">Sign in to access your group project workspace.</p>
+                </div>
+
+                <!-- Status Banner -->
+                <div id="status-banner" class="hidden mb-5 p-3.5 rounded-xl text-sm flex items-start gap-3 border transition-all" role="alert">
+                    <div class="flex-1">
+                        <p id="status-message" class="font-medium leading-snug"></p>
+                    </div>
+                </div>
+
+                <!-- Auth Form -->
+                <form id="auth-form" novalidate class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="full-name" id="name-label" class="block text-xs font-medium text-slate-300 tracking-wide">Your Name</label>
+                        <input type="text" id="full-name" autocomplete="name" placeholder="Enter your name"
+                            class="neural-input w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-slate-500">
+                        <p id="name-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="email" class="block text-xs font-medium text-slate-300 tracking-wide">Email Address</label>
+                        <input type="email" id="email" autocomplete="email" required placeholder="you@gmail.com"
+                            class="neural-input w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-slate-500">
+                        <p id="email-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="password" class="block text-xs font-medium text-slate-300 tracking-wide">Password</label>
+                            <span id="password-strength-label" class="hidden text-[11px] font-medium text-cyan-400"></span>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="password" autocomplete="current-password" required placeholder="••••••••••••"
+                                class="neural-input w-full px-4 pr-14 py-2.5 rounded-xl text-sm text-white placeholder-slate-500">
+                            <button type="button" id="toggle-password"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs text-slate-400 hover:text-cyan-400">
+                                Show
+                            </button>
+                        </div>
+                        <div id="strength-meter" class="hidden grid-cols-4 gap-1.5 pt-1">
+                            <div class="h-1 rounded-full bg-slate-800" id="str-1"></div>
+                            <div class="h-1 rounded-full bg-slate-800" id="str-2"></div>
+                            <div class="h-1 rounded-full bg-slate-800" id="str-3"></div>
+                            <div class="h-1 rounded-full bg-slate-800" id="str-4"></div>
+                        </div>
+                        <p id="password-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                    </div>
+
+                    <div id="confirm-password-wrapper" class="hidden space-y-1.5">
+                        <label for="confirm-password" class="block text-xs font-medium text-slate-300 tracking-wide">Confirm Password</label>
+                        <input type="password" id="confirm-password" autocomplete="new-password" placeholder="••••••••••••"
+                            class="neural-input w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-slate-500">
+                        <p id="confirm-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                    </div>
+
+                    <div id="login-options-row" class="flex items-center justify-between pt-1">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="remember-me" checked class="custom-checkbox w-4 h-4 rounded border-slate-600 bg-slate-900/80 text-cyan-500">
+                            <span class="text-xs text-slate-300">Remember session</span>
+                        </label>
+                    </div>
+
+                    <div id="signup-terms-row" class="hidden pt-1">
+                        <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="terms-agree" class="custom-checkbox mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-900/80 text-cyan-500">
+                            <span class="text-xs text-slate-400 leading-relaxed">
+                                I agree to Nuron Nex's <span class="text-cyan-400">Collaboration Terms</span> & <span class="text-cyan-400">Privacy Protocol</span>.
+                            </span>
+                        </label>
+                        <p id="terms-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                    </div>
+
+                    <button type="submit" id="submit-btn"
+                        class="btn-neural w-full py-3 px-4 rounded-xl text-sm font-semibold text-white shadow-lg flex items-center justify-center gap-2 mt-2">
+                        <span id="submit-text">Sign In to Workspace</span>
+                    </button>
+                </form>
+
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-800"></div>
+                    </div>
+                    <div class="relative flex justify-center text-xs">
+                        <span class="px-3 bg-[#0d1428] text-slate-400 rounded-full border border-slate-800/80">Or continue with</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="google-signin-btn"
+                        class="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-700/70 hover:border-cyan-500/40 text-sm font-medium text-slate-200 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span>Google</span>
+                    </button>
+
+                    <button type="button" id="github-signin-btn"
+                        class="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-700/70 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                        </svg>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+
+                <p class="text-center text-xs text-slate-400 mt-6">
+                    <span id="switch-prompt-text">New to Nuron Nex?</span>
+                    <button type="button" id="bottom-switch-btn" class="text-cyan-400 font-semibold hover:text-cyan-300 ml-1">
+                        Create an account
+                    </button>
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <!-- Google Sign-In Modal -->
+    <div id="google-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-sm rounded-2xl p-6 relative fade-slide-enter border border-cyan-500/30">
+            <button type="button" id="close-google-modal-btn" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg">✕</button>
+            <h3 class="text-lg font-semibold text-white">Continue with Google</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Enter your Google profile name and Gmail address so teammates see your real identity on files and comments.
+            </p>
+            <form id="google-auth-form" class="mt-4 space-y-3.5" novalidate>
+                <div>
+                    <label for="google-name-input" class="block text-xs font-medium text-slate-300 mb-1">Google Display Name</label>
+                    <input type="text" id="google-name-input" required placeholder="e.g., Arjun Verma"
+                        class="neural-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label for="google-email-input" class="block text-xs font-medium text-slate-300 mb-1">Gmail Address</label>
+                    <input type="email" id="google-email-input" required placeholder="yourname@gmail.com"
+                        class="neural-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
+                </div>
+                <p id="google-auth-error" class="hidden text-xs text-rose-400"></p>
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" id="cancel-google-modal-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 text-xs font-medium text-slate-300">Cancel</button>
+                    <button type="submit" class="flex-1 btn-neural py-2.5 px-3 rounded-xl text-xs font-semibold text-white">Continue to Hub</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            NuronCore.renderSharedNavbar('auth');
+
+            /* Neural Canvas */
+            const canvas = document.getElementById('neural-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = 0, height = 0, particles = [];
+            function initCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                particles = Array.from({ length: Math.min(Math.floor((width * height) / 18000), 70) }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 1.8 + 1
+                }));
+            }
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach((p, i) => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.5)';
+                    ctx.fill();
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = p.x - particles[j].x, dy = p.y - particles[j].y;
+                        const d = Math.hypot(dx, dy);
+                        if (d < 130) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 130) * 0.15})`;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                requestAnimationFrame(animate);
+            }
+            initCanvas(); animate();
+            window.addEventListener('resize', initCanvas);
+
+            /* Auth Mode Logic */
+            let isSignUpMode = false;
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const bottomSwitchBtn = document.getElementById('bottom-switch-btn');
+            const fullNameInput = document.getElementById('full-name');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirm-password');
+            const statusBanner = document.getElementById('status-banner');
+            const statusMessage = document.getElementById('status-message');
+
+            function setAuthMode(signup) {
+                isSignUpMode = signup;
+                document.getElementById('confirm-password-wrapper').classList.toggle('hidden', !signup);
+                document.getElementById('login-options-row').classList.toggle('hidden', signup);
+                document.getElementById('signup-terms-row').classList.toggle('hidden', !signup);
+                document.getElementById('form-title').textContent = signup ? 'Create Your Account' : 'Welcome back';
+                document.getElementById('submit-text').textContent = signup ? 'Create Nuron Nex Account' : 'Sign In to Workspace';
+                document.getElementById('switch-prompt-text').textContent = signup ? 'Already have an account?' : 'New to Nuron Nex?';
+                bottomSwitchBtn.textContent = signup ? 'Sign in here' : 'Create an account';
+                tabSignup.className = signup
+                    ? 'py-2 text-sm font-medium rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-300 border border-cyan-500/30'
+                    : 'py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200';
+                tabLogin.className = !signup
+                    ? 'py-2 text-sm font-medium rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-300 border border-cyan-500/30'
+                    : 'py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200';
+            }
+
+            tabLogin.addEventListener('click', () => setAuthMode(false));
+            tabSignup.addEventListener('click', () => setAuthMode(true));
+            bottomSwitchBtn.addEventListener('click', () => setAuthMode(!isSignUpMode));
+
+            document.getElementById('toggle-password').addEventListener('click', (e) => {
+                const isPwd = passwordInput.type === 'password';
+                passwordInput.type = isPwd ? 'text' : 'password';
+                e.target.textContent = isPwd ? 'Hide' : 'Show';
+            });
+
+            function showBanner(type, text) {
+                statusBanner.className = 'mb-5 p-3.5 rounded-xl text-xs border ' +
+                    (type === 'success'
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                        : 'bg-rose-500/15 border-rose-500/30 text-rose-300');
+                statusMessage.textContent = text;
+                statusBanner.classList.remove('hidden');
+            }
+
+            document.getElementById('auth-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const rawName = fullNameInput.value.trim();
+                const emailVal = emailInput.value.trim();
+                const passVal = passwordInput.value;
+
+                if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                    showBanner('error', 'Please enter a valid email address.');
+                    return;
+                }
+                if (passVal.length < 6) {
+                    showBanner('error', 'Password must be at least 6 characters.');
+                    return;
+                }
+                if (isSignUpMode) {
+                    if (rawName.length < 2) {
+                        showBanner('error', 'Please enter your full name.');
+                        return;
+                    }
+                    if (confirmPasswordInput.value !== passVal) {
+                        showBanner('error', 'Passwords do not match.');
+                        return;
+                    }
+                    if (!document.getElementById('terms-agree').checked) {
+                        showBanner('error', 'Please accept the Collaboration Terms.');
+                        return;
+                    }
+                }
+
+                const resolvedName = rawName.length >= 2
+                    ? rawName
+                    : emailVal.split('@')[0].replace(/[._-]+/g, ' ').replace(/\w/g, c => c.toUpperCase());
+
+                NuronCore.setCurrentUser(resolvedName, emailVal, document.getElementById('remember-me').checked);
+                showBanner('success', `Welcome, ${resolvedName}! Redirecting to Workspace...`);
+                setTimeout(() => { window.location.href = 'workspace.html'; }, 400);
+            });
+
+            /* Fixed Google Sign-In Modal */
+            const googleModal = document.getElementById('google-auth-modal');
+            document.getElementById('google-signin-btn').addEventListener('click', () => {
+                googleModal.classList.remove('hidden');
+                googleModal.classList.add('flex');
+            });
+            document.getElementById('close-google-modal-btn').addEventListener('click', () => googleModal.classList.add('hidden'));
+            document.getElementById('cancel-google-modal-btn').addEventListener('click', () => googleModal.classList.add('hidden'));
+
+            document.getElementById('google-auth-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const gName = document.getElementById('google-name-input').value.trim();
+                const gEmail = document.getElementById('google-email-input').value.trim();
+                const errEl = document.getElementById('google-auth-error');
+
+                if (gName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gEmail)) {
+                    errEl.textContent = 'Enter a valid Google Display Name and Gmail address.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                NuronCore.setCurrentUser(gName, gEmail, true);
+                window.location.href = 'workspace.html';
+            });
+
+            document.getElementById('github-signin-btn').addEventListener('click', () => {
+                const rawName = fullNameInput.value.trim();
+                const emailVal = emailInput.value.trim();
+                if (!rawName && !emailVal) {
+                    showBanner('error', 'Enter your Name or Email above first so teammates can identify you.');
+                    return;
+                }
+                const resolvedName = rawName || emailVal.split('@')[0];
+                NuronCore.setCurrentUser(resolvedName, emailVal || `${resolvedName}@users.noreply.github.com`, true);
+                window.location.href = 'workspace.html';
+            });
+        });
+    </script>
+</body>
+</html>

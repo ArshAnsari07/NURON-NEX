@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuron Nex — Vault Database & Cloud Sync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="nuron-navbar"></div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <section class="nex-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white">📁 NuronNexVaultDB / uploads/</h1>
+                    <p class="text-xs text-slate-400">Persistent IndexedDB repository storing all uploaded binary files & metadata</p>
+                </div>
+                <button type="button" id="export-db-json-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
+                    Export Database Index (.json)
+                </button>
+            </div>
+            <div id="vault-folder-tree" class="space-y-2 text-xs font-mono"></div>
+        </section>
+
+        <section class="nex-card p-5 sm:p-6 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-white">Cloud Storage & Gmail Integration</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Connect your Team Lead Gmail, shared Google Drive folder, or a Google Apps Script Web App URL to sync files across devices on GitHub Pages.
+            </p>
+            <form id="cloud-config-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">1. Team Lead Gmail Address</label>
+                    <input type="email" id="owner-gmail-input" placeholder="yourname@gmail.com"
+                        class="neural-input w-full px-3.5 py-2 rounded-xl text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">2. Shared Google Drive Folder Link (Optional)</label>
+                    <input type="url" id="drive-folder-input" placeholder="https://drive.google.com/drive/folders/..."
+                        class="neural-input w-full px-3.5 py-2 rounded-xl text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">3. Google Apps Script Webhook URL</label>
+                    <input type="url" id="webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="neural-input w-full px-3.5 py-2 rounded-xl text-xs text-white">
+                </div>
+                <button type="submit" class="btn-neural px-5 py-2.5 rounded-xl text-xs font-semibold text-white">
+                    Save Cloud & Gmail Settings
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script src="app-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            NuronCore.renderSharedNavbar('vault');
+            const user = NuronCore.requireAuth();
+            if (!user) return;
+
+            const vaultDocs = await NuronCore.getAllFilesFromVault();
+            const tree = document.getElementById('vault-folder-tree');
+
+            if (!vaultDocs.length) {
+                tree.innerHTML = '<p class="text-slate-400 font-sans py-4">No files stored yet. Go to <strong>Project Files</strong> to upload documents.</p>';
+            } else {
+                tree.innerHTML = vaultDocs.map(d => `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-emerald-300 truncate">📄 ${NuronCore.escapeHTML(d.storedPath)}</p>
+                            <p class="text-[11px] text-slate-400 font-sans mt-0.5">Title: ${NuronCore.escapeHTML(d.title)} · Uploader: ${NuronCore.escapeHTML(d.uploader)} · ${NuronCore.formatBytes(d.size)}</p>
+                        </div>
+                        <button type="button" data-dl-id="${NuronCore.escapeHTML(d.id)}" class="vault-dl-btn px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-sans text-xs shrink-0">
+                            Download
+                        </button>
+                    </div>
+                `).join('');
+                tree.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.vault-dl-btn');
+                    if (btn) {
+                        const doc = vaultDocs.find(f => String(f.id) === btn.getAttribute('data-dl-id'));
+                        NuronCore.downloadRecord(doc);
+                    }
+                });
+            }
+
+            document.getElementById('export-db-json-btn').addEventListener('click', () => {
+                const payload = vaultDocs.map(({ arrayBuffer, ...meta }) => meta);
+                const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'nuron_nex_database_index.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                NuronCore.showToast('Database JSON exported!');
+            });
+
+            const cfg = NuronCore.getCloudConfig();
+            document.getElementById('owner-gmail-input').value = cfg.gmail || '';
+            document.getElementById('drive-folder-input').value = cfg.drive || '';
+            document.getElementById('webhook-url-input').value = cfg.webhook || '';
+
+            document.getElementById('cloud-config-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                NuronCore.saveCloudConfig({
+                    gmail: document.getElementById('owner-gmail-input').value.trim(),
+                    drive: document.getElementById('drive-folder-input').value.trim(),
+                    webhook: document.getElementById('webhook-url-input').value.trim()
+                });
+                NuronCore.showToast('Cloud & Gmail settings saved!');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuron Nex — Create Team & Gmail Invites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="nuron-navbar"></div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <section class="nex-card p-5 sm:p-6">
+            <h1 class="text-lg sm:text-xl font-bold text-white">Create Your Group Project Team & Invite via Gmail</h1>
+            <p class="text-xs text-slate-400 mt-1">Add teammates below and launch a pre-filled Gmail invitation with your workspace link.</p>
+
+            <form id="invite-form" class="mt-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="member-name" required placeholder="Teammate Name"
+                        class="neural-input px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="email" id="member-email" required placeholder="Teammate Gmail (name@gmail.com)"
+                        class="neural-input px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <select id="member-role" class="neural-input px-3.5 py-2.5 rounded-xl text-xs text-slate-200">
+                        <option value="Co-Builder">Role: Co-Builder</option>
+                        <option value="AI / Backend Dev">Role: AI / Backend Dev</option>
+                        <option value="UI / Frontend Designer">Role: UI / Frontend Designer</option>
+                        <option value="Research & Docs">Role: Research & Docs</option>
+                        <option value="Project Lead">Role: Project Lead</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                        <input type="checkbox" id="send-gmail-now" checked class="accent-cyan-400 w-4 h-4 rounded">
+                        <span>Open Gmail Invite window immediately on add</span>
+                    </label>
+                    <button type="submit" class="btn-neural px-5 py-2.5 rounded-xl text-xs font-semibold text-white">
+                        + Add Member & Send Gmail Invite
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="nex-card p-5 sm:p-6">
+            <h2 class="text-base font-bold text-white mb-3">Active Project Members (<span id="team-count">0</span>)</h2>
+            <ul id="team-list" class="space-y-2.5"></ul>
+        </section>
+    </main>
+
+    <script src="app-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            NuronCore.renderSharedNavbar('team');
+            const user = NuronCore.requireAuth();
+            if (!user) return;
+
+            function renderTeam() {
+                const team = NuronCore.getTeam();
+                document.getElementById('team-count').textContent = team.length;
+                const list = document.getElementById('team-list');
+
+                if (!team.length) {
+                    list.innerHTML = '<li class="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-xl">No team members added yet. Add your first teammate above.</li>';
+                    return;
+                }
+
+                list.innerHTML = team.map((m, idx) => `
+                    <li class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div>
+                            <p class="font-semibold text-white text-sm">${NuronCore.escapeHTML(m.name)}</p>
+                            <p class="text-slate-400 mt-0.5">${NuronCore.escapeHTML(m.role)} · ${NuronCore.escapeHTML(m.email)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-invite-idx="${idx}" class="invite-btn px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 font-semibold">
+                                Send Gmail Invite
+                            </button>
+                            <button type="button" data-remove-idx="${idx}" class="remove-btn px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-300">
+                                ✕
+                            </button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            document.getElementById('team-list').addEventListener('click', (e) => {
+                const invBtn = e.target.closest('.invite-btn');
+                if (invBtn) {
+                    const m = NuronCore.getTeam()[Number(invBtn.getAttribute('data-invite-idx'))];
+                    if (m) NuronCore.launchGmailInvite(m.name, m.email, m.role);
+                }
+                const remBtn = e.target.closest('.remove-btn');
+                if (remBtn) {
+                    const idx = Number(remBtn.getAttribute('data-remove-idx'));
+                    const team = NuronCore.getTeam();
+                    team.splice(idx, 1);
+                    NuronCore.saveTeam(team);
+                    renderTeam();
+                    NuronCore.showToast('Member removed.');
+                }
+            });
+
+            document.getElementById('invite-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('member-name').value.trim();
+                const email = document.getElementById('member-email').value.trim();
+                const role = document.getElementById('member-role').value;
+                if (!name || !email) return;
+
+                const team = NuronCore.getTeam();
+                if (!team.some(m => m.email.toLowerCase() === email.toLowerCase())) {
+                    team.unshift({ name, email, role, status: 'Invited' });
+                    NuronCore.saveTeam(team);
+                }
+                document.getElementById('member-name').value = '';
+                document.getElementById('member-email').value = '';
+                renderTeam();
+
+                if (document.getElementById('send-gmail-now').checked) {
+                    NuronCore.launchGmailInvite(name, email, role);
+                }
+                NuronCore.showToast(`${name} added to team!`);
+            });
+
+            renderTeam();
+        });
+    </script>
+</body>
+</html>

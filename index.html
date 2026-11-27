@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuron Nex — Master Project Hub & Launcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="nuron-navbar"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <!-- Platform Purpose Hero -->
+        <section class="glass-panel rounded-2xl p-6 sm:p-8 border-l-4 border-l-cyan-400 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-3xl space-y-3">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        Open Group Project Platform · Master Launcher
+                    </span>
+                    <h1 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                        Nuron <span class="bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">Nex</span> Collaboration Suite
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Built for everyone working on group projects—create your team, add members, invite teammates directly via Gmail, upload shared presentations/documents, and post real project suggestions. Click any module card below to launch that section directly.
+                    </p>
+                    <div id="hero-cta-row" class="pt-2 flex flex-wrap items-center gap-3"></div>
+                </div>
+
+                <!-- Live Live-Database Counters -->
+                <div class="grid grid-cols-3 gap-3 shrink-0">
+                    <div class="px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-center">
+                        <span id="hub-stat-files" class="block text-2xl font-bold text-cyan-400">0</span>
+                        <span class="text-xs text-slate-400">Real Files</span>
+                    </div>
+                    <div class="px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-center">
+                        <span id="hub-stat-team" class="block text-2xl font-bold text-indigo-400">0</span>
+                        <span class="text-xs text-slate-400">Members</span>
+                    </div>
+                    <div class="px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-center">
+                        <span id="hub-stat-ideas" class="block text-2xl font-bold text-emerald-400">0</span>
+                        <span class="text-xs text-slate-400">Suggestions</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clickable Module Grid (Every Part Connected) -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-white">Project Modules — Click Any Part to Open</h2>
+                <span class="text-xs text-slate-400">All modules share live session & IndexedDB data</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Module 1: Auth -->
+                <a href="auth.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold">01</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">auth.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Sign In & Google Portal</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Create an account, sign in with email/password, or authenticate with your Google Name & Gmail address.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span id="status-auth-badge" class="text-cyan-400 font-medium">Ready to Sign In</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+
+                <!-- Module 2: Unified Workspace -->
+                <a href="workspace.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">02</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">workspace.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Unified Group Dashboard</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            All-in-one command dashboard combining quick file upload, team roster, and live group feed on one screen.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span class="text-indigo-300 font-medium">Full Overview</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+
+                <!-- Module 3: Files Hub -->
+                <a href="files.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">03</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">files.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Project Files & Document Hub</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Upload, preview, filter, and download real PPT, Word (.doc/.docx), PDF, and TXT files shared by your team.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span id="card-count-files" class="text-sky-300 font-medium">0 files stored</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+
+                <!-- Module 4: Team & Gmail Invites -->
+                <a href="team.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold">04</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">team.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Team Builder & Gmail Invites</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Add group members, assign project roles, and send working Gmail invitations with your live project link.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span id="card-count-team" class="text-cyan-300 font-medium">0 members</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+
+                <!-- Module 5: Suggestions & Comments -->
+                <a href="suggestions.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">05</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">suggestions.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Suggestions & Comments Board</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Post real project ideas, feature suggestions, and team comments with live upvoting.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span id="card-count-ideas" class="text-emerald-300 font-medium">0 comments</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+
+                <!-- Module 6: Vault DB & Cloud Sync -->
+                <a href="vault.html" class="nex-card nex-card-hover p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">06</span>
+                            <span class="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">vault.html →</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">Vault Database & Cloud Sync</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Inspect the <code class="text-cyan-300">NuronNexVaultDB/uploads</code> repository, export JSON backups, and configure Google Apps Script sync.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span class="text-amber-300 font-medium">Storage & Webhook</span>
+                        <span class="text-slate-300 group-hover:translate-x-1 transition-transform">Open Module →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="app-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            NuronCore.renderSharedNavbar('index');
+
+            const user = NuronCore.getCurrentUser();
+            const ctaRow = document.getElementById('hero-cta-row');
+            const authBadge = document.getElementById('status-auth-badge');
+
+            if (user) {
+                authBadge.textContent = `Signed in as ${user.name}`;
+                ctaRow.innerHTML = `
+                    <a href="workspace.html" class="btn-neural px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white">
+                        Enter Unified Workspace →
+                    </a>
+                    <a href="team.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/30 text-xs sm:text-sm font-medium text-cyan-300">
+                        + Invite Members via Gmail
+                    </a>
+                `;
+            } else {
+                ctaRow.innerHTML = `
+                    <a href="auth.html" class="btn-neural px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white">
+                        Sign In / Continue with Google →
+                    </a>
+                    <a href="workspace.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300">
+                        Open Dashboard
+                    </a>
+                `;
+            }
+
+            const files = await NuronCore.getAllFilesFromVault();
+            const team = NuronCore.getTeam();
+            const ideas = NuronCore.getSuggestions();
+
+            document.getElementById('hub-stat-files').textContent = files.length;
+            document.getElementById('hub-stat-team').textContent = team.length;
+            document.getElementById('hub-stat-ideas').textContent = ideas.length;
+
+            document.getElementById('card-count-files').textContent = `${files.length} file(s) stored`;
+            document.getElementById('card-count-team').textContent = `${team.length} member(s)`;
+            document.getElementById('card-count-ideas').textContent = `${ideas.length} comment(s)`;
+        });
+    </script>
+</body>
+</html>

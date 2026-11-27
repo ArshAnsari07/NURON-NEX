@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuron Nex — Project Suggestions & Comments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div id="nuron-navbar"></div>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <section class="nex-card p-5 sm:p-6">
+            <h1 class="text-lg sm:text-xl font-bold text-white">Post a Project Suggestion or Comment</h1>
+            <p class="text-xs text-slate-400 mt-1">Only real suggestions and comments posted by live users appear on this board.</p>
+
+            <form id="suggestion-form" class="mt-4 space-y-3">
+                <textarea id="suggestion-input" rows="3" required placeholder="Write your suggestion, task update, or comment for the group..."
+                    class="neural-input w-full p-3.5 rounded-xl text-xs sm:text-sm text-white resize-none"></textarea>
+                <div class="flex items-center justify-between gap-3">
+                    <select id="suggestion-tag" class="neural-input px-3.5 py-2 rounded-xl text-xs text-slate-300">
+                        <option value="Feature Idea">Feature Idea</option>
+                        <option value="Design / UX">Design / UX</option>
+                        <option value="Workflow">Workflow</option>
+                        <option value="Team Comment">Team Comment</option>
+                    </select>
+                    <button type="submit" class="btn-neural px-5 py-2 rounded-xl text-xs font-semibold text-white">
+                        Post to Live Board
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="nex-card p-5 sm:p-6">
+            <h2 class="text-base font-bold text-white mb-4">Live Team Comments & Suggestions (<span id="ideas-count">0</span>)</h2>
+            <div id="suggestions-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <script src="app-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            NuronCore.renderSharedNavbar('suggestions');
+            const user = NuronCore.requireAuth();
+            if (!user) return;
+
+            function renderSuggestions() {
+                const items = NuronCore.getSuggestions();
+                document.getElementById('ideas-count').textContent = items.length;
+                const list = document.getElementById('suggestions-list');
+
+                if (!items.length) {
+                    list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-xl">No comments or suggestions posted yet. Be the first to post above!</p>';
+                    return;
+                }
+
+                list.innerHTML = items.map(s => `
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-medium">${NuronCore.escapeHTML(s.tag)}</span>
+                            <span class="text-slate-400">Posted by <strong class="text-slate-200">${NuronCore.escapeHTML(s.author)}</strong> · ${NuronCore.escapeHTML(s.postedAt || '')}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${NuronCore.escapeHTML(s.text)}</p>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" data-upvote-id="${s.id}" class="upvote-btn px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-cyan-300">
+                                ▲ Upvote (${s.votes})
+                            </button>
+                            <button type="button" data-del-id="${s.id}" class="del-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-xs text-rose-300">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('suggestions-list').addEventListener('click', (e) => {
+                const upBtn = e.target.closest('.upvote-btn');
+                if (upBtn) {
+                    const id = Number(upBtn.getAttribute('data-upvote-id'));
+                    const items = NuronCore.getSuggestions();
+                    const found = items.find(i => i.id === id);
+                    if (found) { found.votes += 1; NuronCore.saveSuggestions(items); renderSuggestions(); }
+                }
+                const delBtn = e.target.closest('.del-btn');
+                if (delBtn) {
+                    const id = Number(delBtn.getAttribute('data-del-id'));
+                    const filtered = NuronCore.getSuggestions().filter(i => i.id !== id);
+                    NuronCore.saveSuggestions(filtered);
+                    renderSuggestions();
+                }
+            });
+
+            document.getElementById('suggestion-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = document.getElementById('suggestion-input').value.trim();
+                const tag = document.getElementById('suggestion-tag').value;
+                if (!text) return;
+
+                const items = NuronCore.getSuggestions();
+                items.unshift({
+                    id: Date.now(),
+                    author: user.name,
+                    postedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    tag,
+                    text,
+                    votes: 1
+                });
+                NuronCore.saveSuggestions(items);
+                document.getElementById('suggestion-input').value = '';
+                renderSuggestions();
+                NuronCore.showToast('Comment posted!');
+            });
+
+            renderSuggestions();
+        });
+    </script>
+</body>
+</html>
